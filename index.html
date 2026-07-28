@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📸 Photo Hunt</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0d0d1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      animation: fadeIn 0.4s ease;
+    }
+    .screen.active { display: flex; flex-direction: column; gap: 20px; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: #1a1a2e;
+      border-radius: 20px;
+      padding: 28px 24px;
+      border: 1px solid #2a2a4a;
+    }
+
+    .title {
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .subtitle {
+      text-align: center;
+      color: #8888aa;
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    /* Language buttons */
+    .lang-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .lang-btn {
+      background: #252545;
+      border: 2px solid #3a3a6a;
+      border-radius: 14px;
+      padding: 18px 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      color: #fff;
+    }
+    .lang-btn:hover { border-color: #7c6cf8; background: #2d2d55; }
+    .lang-btn .flag { font-size: 2rem; display: block; margin-bottom: 6px; }
+    .lang-btn .label { font-size: 0.8rem; font-weight: 600; color: #aaa; }
+
+    /* ID input */
+    .id-label {
+      color: #ccc;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .id-input {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-align: center;
+      background: #0d0d1a;
+      border: 2px solid #3a3a6a;
+      border-radius: 14px;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .id-input:focus { border-color: #7c6cf8; }
+    .id-hint { font-size: 0.8rem; color: #666; text-align: center; margin-top: 6px; }
+
+    /* Action button */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c6cf8, #c471ed);
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary {
+      background: #252545;
+      color: #aaa;
+      font-size: 0.85rem;
+      padding: 12px;
+    }
+    .btn-secondary:hover { background: #2d2d55; color: #fff; }
+
+    /* Task cards */
+    .task-card {
+      border-radius: 16px;
+      padding: 20px 18px;
+      border-left: 4px solid;
+    }
+    .task-card.cat1 { background: #1a1a35; border-color: #7c6cf8; }
+    .task-card.cat2 { background: #1a2a1a; border-color: #4ade80; }
+    .task-card.cat3 { background: #2a1a1a; border-color: #f87171; }
+
+    .task-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .cat1 .task-cat { color: #a89cfc; }
+    .cat2 .task-cat { color: #4ade80; }
+    .cat3 .task-cat { color: #f87171; }
+
+    .task-text {
+      font-size: 1.05rem;
+      color: #fff;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .id-badge {
+      text-align: center;
+      padding: 10px;
+      background: #252545;
+      border-radius: 10px;
+      color: #7c6cf8;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* Error */
+    .error { color: #f87171; text-align: center; font-size: 0.85rem; margin-top: -8px; }
+  </style>
+</head>
+<body>
+
+<!-- SCREEN 1: Language -->
+<div class="screen active" id="screen-lang">
+  <div class="card" style="text-align:center; padding:32px 24px;">
+    <div style="font-size:3rem; margin-bottom:12px;">📸</div>
+    <div class="title">Photo Hunt</div>
+    <div class="subtitle" id="lang-subtitle">Choose your language</div>
+  </div>
+  <div class="card">
+    <div class="lang-grid">
+      <button class="lang-btn" onclick="setLang('PL')">
+        <span class="flag">🇵🇱</span>
+        <span class="label">Polski</span>
+      </button>
+      <button class="lang-btn" onclick="setLang('UA')">
+        <span class="flag">🇺🇦</span>
+        <span class="label">Українська</span>
+      </button>
+      <button class="lang-btn" onclick="setLang('EN')">
+        <span class="flag">🇬🇧</span>
+        <span class="label">English</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: ID entry -->
+<div class="screen" id="screen-id">
+  <div class="card" style="text-align:center; padding:32px 24px;">
+    <div style="font-size:3rem; margin-bottom:12px;">🎟️</div>
+    <div class="title" id="id-title">Enter your ID</div>
+    <div class="subtitle" id="id-subtitle">You received a number from 1 to 60</div>
+  </div>
+  <div class="card">
+    <div class="id-label" id="id-label">Your ID:</div>
+    <input class="id-input" id="id-input" type="number" min="1" max="60" placeholder="?" />
+    <div class="id-hint" id="id-hint">Number between 1 and 60</div>
+    <div class="error" id="id-error" style="display:none;"></div>
+  </div>
+  <button class="btn btn-primary" onclick="submitId()" id="go-btn">Go! 🚀</button>
+  <button class="btn btn-secondary" onclick="goBack('screen-lang')">← Back</button>
+</div>
+
+<!-- SCREEN 3: Tasks -->
+<div class="screen" id="screen-tasks">
+  <div class="card" style="padding:20px 24px;">
+    <div class="title" style="font-size:1.5rem;" id="tasks-title">Your missions</div>
+    <div class="subtitle" id="tasks-subtitle">Take all 3 photos to win!</div>
+  </div>
+  <div class="id-badge" id="id-display"></div>
+  <div class="task-card cat1" id="task1">
+    <div class="task-cat" id="task1-cat"></div>
+    <div class="task-text" id="task1-text"></div>
+  </div>
+  <div class="task-card cat2" id="task2">
+    <div class="task-cat" id="task2-cat"></div>
+    <div class="task-text" id="task2-text"></div>
+  </div>
+  <div class="task-card cat3" id="task3">
+    <div class="task-cat" id="task3-cat"></div>
+    <div class="task-text" id="task3-text"></div>
+  </div>
+  <button class="btn btn-secondary" onclick="goBack('screen-id')">← Back</button>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+
+const TASKS = {
+  PL: {
+    cat1_name: '👤 Znajdź osobę',
+    cat2_name: '🎉 Aktywności',
+    cat3_name: '😄 Pozy i emocje',
+    cat1: [
+      'Zrób zdjęcie z barmanem.',
+      'Zrób zdjęcie z solenizantem.',
+      'Zrób zdjęcie z piłkarzem.',
+      'Zrób zdjęcie z dwiema osobami ubranymi na czarno.',
+      'Zrób zdjęcie z nieznajomym umięśnionym mężczyzną.',
+      'Zrób zdjęcie z zawodnikiem Hyrox.',
+      'Zrób zdjęcie z dwiema brunetkami (brunetami).',
+      'Zrób zdjęcie z leworęcznym.',
+      'Zrób zdjęcie z dwiema osobami niepijącymi.',
+      'Zrób zdjęcie z osobą wyższą od ciebie.',
+      'Zrób zdjęcie z osobą niższą od ciebie.',
+      'Zrób zdjęcie z najwyższą osobą na imprezie.',
+      'Zrób zdjęcie z osobą w okularach.',
+      'Zrób zdjęcie z osobą z tatuażem.',
+      'Zrób zdjęcie z osobą z brodą.',
+      'Zrób zdjęcie z dwiema osobami w białych ubraniach.',
+      'Zrób zdjęcie z osobą w jaskrawych ubraniach.',
+      'Zrób zdjęcie z osobą z innego miasta.',
+      'Zrób zdjęcie z osobą pracującą w IT.',
+      'Zrób zdjęcie z osobą pracującą w logistyce.',
+      'Zrób zdjęcie z osobą pracującą w korporacji.',
+      'Zrób zdjęcie z osobą, która mówi w co najmniej trzech językach.',
+    ],
+    cat2: [
+      'Zrób zdjęcie grając w twistera.',
+      'Zrób zdjęcie grając w beer ponga.',
+      'Zrób zdjęcie wygłaszając toast.',
+      'Zrób zdjęcie wznosząc toast (stukając się kieliszkami).',
+      'Zrób zdjęcie podczas tańca.',
+      'Zrób zdjęcie z fajką wodną (shishą).',
+      'Zrób zdjęcie przy grillu.',
+      'Zrób zdjęcie z kawałkiem pizzy.',
+      'Zrób zdjęcie z koktajlem w nietypowym kolorze.',
+      'Zrób zdjęcie w momencie rzutu piłeczką w beer ponga.',
+      'Zrób zdjęcie z wieżą z Jengi.',
+      'Zrób zdjęcie podczas gdy ktoś przygotowuje jedzenie na grillu.',
+      'Zrób zdjęcie podczas wspólnego tańca.',
+      'Zrób zdjęcie podczas gdy ktoś rozlewa napoje.',
+      'Zrób zdjęcie podczas gdy ktoś się śmieje.',
+      'Zrób zdjęcie podczas przytulania się.',
+      'Zrób zdjęcie na parkiecie z pięcioma osobami.',
+    ],
+    cat3: [
+      'Zrób zdjęcie w kapeluszu.',
+      'Zrób zdjęcie z najszerszym uśmiechem.',
+      'Zrób zdjęcie gdzie trzy osoby udają zaskoczenie.',
+      'Zrób zdjęcie w pozie superbohatera.',
+      'Zrób zdjęcie z zabawną miną.',
+      'Zrób zdjęcie z gestem 🤘.',
+      'Zrób zdjęcie z poważną miną.',
+      'Zrób zdjęcie jakbyś przed kimś uciekał(a).',
+      'Zrób zdjęcie jakbyś wygrał(a) milion.',
+      'Zrób zdjęcie jakbyś przegrał(a) milion.',
+      'Zrób zdjęcie jakbyś przypadkowo spotkał(a) celebrytę.',
+      'Zrób zdjęcie gdzie wszyscy patrzą na jedną osobę.',
+      'Zrób zdjęcie jakbyście kręcili reklamę napoju.',
+      'Zrób zdjęcie jakbyście zostali zaskoczeni.',
+      'Odegraj scenę z „Titanica" i zrób zdjęcie.',
+      'Zrób zdjęcie z najdziwniejszym przedmiotem, jaki uda się znaleźć.',
+      'Zrób zdjęcie z osobą, która zgodziła się na zdjęcie za komplement.',
+      'Zrób zdjęcie z osobą, która może cię podnieść.',
+      'Zrób zdjęcie gdzie wszyscy udają, że śpią.',
+      'Zrób zdjęcie z osobą naśladującą celebrytę.',
+      'Zrób zdjęcie gdzie wszyscy pokazują liczbę „30" rękami.',
+      'Zrób zdjęcie jakby to było ujęcie z filmu.',
+      'Zrób zdjęcie jakbyście świętowali zwycięstwo w mistrzostwach świata.',
+      'Zrób zdjęcie jakby to było zdjęcie rodzinne po 20 latach.',
+      'Zrób zdjęcie jakbyście przypadkowo trafili na czerwony dywan.',
+      'Zrób zdjęcie jakbyście byli superbohaterami ratującymi świat.',
+      'Zrób zdjęcie jakbyście grali w horrorze.',
+      'Zrób zdjęcie jakbyście się kłócili o ostatni kawałek pizzy.',
+    ],
+  },
+  UA: {
+    cat1_name: '👤 Знайди людину',
+    cat2_name: '🎉 Активності',
+    cat3_name: '😄 Пози та емоції',
+    cat1: [
+      'Зроби фото з барменом.',
+      'Зроби фото з іменинником (іменинницею).',
+      'Зроби фото з футболістом.',
+      'Зроби фото з двома людьми, одягненими в чорне.',
+      'Зроби фото з незнайомим накачаним хлопцем.',
+      'Зроби фото з хайроксером.',
+      'Зроби фото з двома брюнетками (брюнетами).',
+      'Зроби фото з лівшою.',
+      'Зроби фото з двома тверезниками.',
+      'Зроби фото з людиною, вищою за тебе.',
+      'Зроби фото з людиною, нижчою за тебе.',
+      'Зроби фото з найвищою людиною на вечірці.',
+      'Зроби фото з людиною в окулярах.',
+      'Зроби фото з людиною з татуюванням.',
+      'Зроби фото з людиною з бородою.',
+      'Зроби фото з двома людьми в білому одязі.',
+      'Зроби фото з людиною в яскравому одязі.',
+      'Зроби фото з людиною з іншого міста.',
+      'Зроби фото з людиною, яка працює в ІТ.',
+      'Зроби фото з людиною, яка працює в логістиці.',
+      'Зроби фото з людиною, яка працює в корпорації.',
+      'Зроби фото з людиною, яка розмовляє щонайменше трьома мовами.',
+    ],
+    cat2: [
+      'Зроби фото граючи у твістер.',
+      'Зроби фото граючи у бірпонг.',
+      'Зроби фото виголошуючи тост.',
+      'Зроби фото цокаючись келихами.',
+      'Зроби фото під час танцю.',
+      'Зроби фото з кальяном.',
+      'Зроби фото біля гриля.',
+      'Зроби фото зі шматком піци.',
+      'Зроби фото з коктейлем незвичного кольору.',
+      'Зроби фото у момент кидка кульки в бірпонгу.',
+      'Зроби фото з вежею з дженги.',
+      'Зроби фото поки хтось готує їжу на грилі.',
+      'Зроби фото під час загального танцю.',
+      'Зроби фото поки хтось розливає напої.',
+      'Зроби фото поки хтось сміється.',
+      'Зроби фото під час обіймів.',
+      'Зроби фото на танцполі з п\'ятьма людьми.',
+    ],
+    cat3: [
+      'Зроби фото у капелюсі.',
+      'Зроби фото з найширшою усмішкою.',
+      'Зроби фото де троє людей зображують здивування.',
+      'Зроби фото у позі супергероя.',
+      'Зроби фото зі смішною гримасою.',
+      'Зроби фото з жестом 🤘.',
+      'Зроби фото з серйозним обличчям.',
+      'Зроби фото ніби ти тікаєш від когось.',
+      'Зроби фото ніби виграв мільйон.',
+      'Зроби фото ніби програв мільйон.',
+      'Зроби фото ніби випадково зустрів знаменитість.',
+      'Зроби фото де всі дивляться на одну людину.',
+      'Зроби фото ніби знімаєтесь у рекламі напою.',
+      'Зроби фото ніби вас застали зненацька.',
+      'Зроби фото зображуючи сцену з «Титаніка».',
+      'Зроби фото з найдивнішим предметом, який вдасться знайти.',
+      'Зроби фото з людиною, яка погодилась на фото за комплімент.',
+      'Зроби фото з людиною, яка може підняти тебе на руки.',
+      'Зроби фото де всі вдають, що сплять.',
+      'Зроби фото з людиною, яка зображує знаменитість.',
+      'Зроби фото де всі показують цифру «30» руками.',
+      'Зроби фото ніби це кадр із фільму.',
+      'Зроби фото ніби ви святкуєте перемогу на чемпіонаті світу.',
+      'Зроби фото ніби це сімейне фото через 20 років.',
+      'Зроби фото ніби ви випадково потрапили на червону доріжку.',
+      'Зроби фото ніби ви супергерої, які рятують світ.',
+      'Зроби фото ніби знімаєтесь у фільмі жахів.',
+      'Зроби фото ніби ви сваритесь через останній шматок піци.',
+    ],
+  },
+  EN: {
+    cat1_name: '👤 Find a Person',
+    cat2_name: '🎉 Activities',
+    cat3_name: '😄 Poses & Emotions',
+    cat1: [
+      'Take a photo with the bartender.',
+      'Take a photo with the birthday person.',
+      'Take a photo with a footballer/soccer player.',
+      'Take a photo with two people dressed in black.',
+      'Take a photo with an unfamiliar muscular guy.',
+      'Take a photo with a Hyrox athlete.',
+      'Take a photo with two brunettes (male or female).',
+      'Take a photo with a left-handed person.',
+      'Take a photo with two teetotalers.',
+      'Take a photo with someone taller than you.',
+      'Take a photo with someone shorter than you.',
+      'Take a photo with the tallest person at the party.',
+      'Take a photo with someone wearing glasses.',
+      'Take a photo with someone who has a tattoo.',
+      'Take a photo with someone who has a beard.',
+      'Take a photo with two people wearing white.',
+      'Take a photo with someone wearing bright clothes.',
+      'Take a photo with someone from another city.',
+      'Take a photo with someone who works in IT.',
+      'Take a photo with someone who works in logistics.',
+      'Take a photo with someone who works at a corporation.',
+      'Take a photo with someone who speaks at least three languages.',
+    ],
+    cat2: [
+      'Take a photo while playing Twister.',
+      'Take a photo while playing beer pong.',
+      'Take a photo while giving a toast.',
+      'Take a photo while clinking glasses.',
+      'Take a photo while dancing.',
+      'Take a photo with a hookah.',
+      'Take a photo by the grill.',
+      'Take a photo with a slice of pizza.',
+      'Take a photo with an unusually colored cocktail.',
+      'Take a photo at the moment of throwing the ball in beer pong.',
+      'Take a photo with a Jenga tower.',
+      'Take a photo while someone is grilling food.',
+      'Take a photo during a group dance.',
+      'Take a photo while someone is pouring drinks.',
+      'Take a photo while someone is laughing.',
+      'Take a photo while hugging.',
+      'Take a photo on the dance floor with five people.',
+    ],
+    cat3: [
+      'Take a photo wearing a hat.',
+      'Take a photo with the biggest smile.',
+      'Take a photo where three people act surprised.',
+      'Take a photo in a superhero pose.',
+      'Take a photo with a funny face.',
+      'Take a photo with the 🤘 hand gesture.',
+      'Take a photo with a serious face.',
+      'Take a photo as if you\'re running away from someone.',
+      'Take a photo as if you won a million.',
+      'Take a photo as if you lost a million.',
+      'Take a photo as if you accidentally met a celebrity.',
+      'Take a photo where everyone is looking at one person.',
+      'Take a photo as if you\'re filming a drink commercial.',
+      'Take a photo as if you were caught off guard.',
+      'Reenact a scene from "Titanic" and take a photo.',
+      'Take a photo with the strangest object you can find.',
+      'Take a photo with someone who agreed to a photo in exchange for a compliment.',
+      'Take a photo with someone who can lift you up.',
+      'Take a photo where everyone is pretending to sleep.',
+      'Take a photo with someone impersonating a celebrity.',
+      'Take a photo where everyone shows the number "30" with their hands.',
+      'Take a photo as if it\'s a movie shot.',
+      'Take a photo as if you\'re celebrating a world championship win.',
+      'Take a photo as if it\'s a family photo 20 years from now.',
+      'Take a photo as if you accidentally ended up on the red carpet.',
+      'Take a photo as if you\'re superheroes saving the world.',
+      'Take a photo as if you\'re acting in a horror movie.',
+      'Take a photo as if you\'re arguing over the last slice of pizza.',
+    ],
+  },
+};
+
+const UI = {
+  PL: {
+    subtitle: 'Wybierz język',
+    id_title: 'Wpisz swój numer',
+    id_subtitle: 'Otrzymałeś(aś) numer od 1 do 60',
+    id_label: 'Twój numer:',
+    id_hint: 'Liczba od 1 do 60',
+    id_error: 'Wpisz numer od 1 do 60',
+    go_btn: 'Start! 🚀',
+    tasks_title: 'Twoje misje',
+    tasks_subtitle: 'Zrób wszystkie 3 zdjęcia, żeby wygrać!',
+    id_badge: (id) => `🎟️ Numer #${id}`,
+    back: '← Wstecz',
+  },
+  UA: {
+    subtitle: 'Оберіть мову',
+    id_title: 'Введи свій номер',
+    id_subtitle: 'Ти отримав(ла) номер від 1 до 60',
+    id_label: 'Твій номер:',
+    id_hint: 'Число від 1 до 60',
+    id_error: 'Введи число від 1 до 60',
+    go_btn: 'Вперед! 🚀',
+    tasks_title: 'Твої завдання',
+    tasks_subtitle: 'Зроби всі 3 фото, щоб виграти!',
+    id_badge: (id) => `🎟️ Номер #${id}`,
+    back: '← Назад',
+  },
+  EN: {
+    subtitle: 'Choose your language',
+    id_title: 'Enter your ID',
+    id_subtitle: 'You received a number from 1 to 60',
+    id_label: 'Your ID:',
+    id_hint: 'Number between 1 and 60',
+    id_error: 'Please enter a number from 1 to 60',
+    go_btn: 'Go! 🚀',
+    tasks_title: 'Your missions',
+    tasks_subtitle: 'Take all 3 photos to win!',
+    id_badge: (id) => `🎟️ ID #${id}`,
+    back: '← Back',
+  },
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentLang = 'EN';
+
+// ── SEEDED RNG (mulberry32) ───────────────────────────────────────────────────
+function mulberry32(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function pickTask(arr, rng) {
+  return arr[Math.floor(rng() * arr.length)];
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goBack(to) { showScreen(to); }
+
+// ── LANGUAGE SELECTION ────────────────────────────────────────────────────────
+function setLang(lang) {
+  currentLang = lang;
+  const ui = UI[lang];
+  document.getElementById('lang-subtitle').textContent = ui.subtitle;
+  document.getElementById('id-title').textContent = ui.id_title;
+  document.getElementById('id-subtitle').textContent = ui.id_subtitle;
+  document.getElementById('id-label').textContent = ui.id_label;
+  document.getElementById('id-hint').textContent = ui.id_hint;
+  document.getElementById('go-btn').textContent = ui.go_btn;
+  document.getElementById('id-input').value = '';
+  document.getElementById('id-error').style.display = 'none';
+  showScreen('screen-id');
+}
+
+// ── ID SUBMISSION ─────────────────────────────────────────────────────────────
+function submitId() {
+  const val = parseInt(document.getElementById('id-input').value, 10);
+  const errEl = document.getElementById('id-error');
+
+  if (isNaN(val) || val < 1 || val > 60) {
+    errEl.textContent = UI[currentLang].id_error;
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const lang = currentLang;
+  const data = TASKS[lang];
+  const ui   = UI[lang];
+
+  // Use ID as seed — deterministic, unique per ID
+  const rng = mulberry32(val * 1000003);
+
+  const t1 = pickTask(data.cat1, rng);
+  const t2 = pickTask(data.cat2, rng);
+  const t3 = pickTask(data.cat3, rng);
+
+  document.getElementById('tasks-title').textContent   = ui.tasks_title;
+  document.getElementById('tasks-subtitle').textContent = ui.tasks_subtitle;
+  document.getElementById('id-display').textContent    = ui.id_badge(val);
+
+  document.getElementById('task1-cat').textContent  = data.cat1_name;
+  document.getElementById('task1-text').textContent = t1;
+  document.getElementById('task2-cat').textContent  = data.cat2_name;
+  document.getElementById('task2-text').textContent = t2;
+  document.getElementById('task3-cat').textContent  = data.cat3_name;
+  document.getElementById('task3-text').textContent = t3;
+
+  showScreen('screen-tasks');
+}
+
+// Allow pressing Enter on the input
+document.getElementById('id-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitId();
+});
+</script>
+
+</body>
+</html>

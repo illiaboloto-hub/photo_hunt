@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Generator — Photo Hunt</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0d0d1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #1a1a2e;
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      border: 1px solid #2a2a4a;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    h1 { color: #fff; font-size: 1.4rem; }
+    label { color: #aaa; font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0d0d1a;
+      border: 2px solid #3a3a6a;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus { border-color: #7c6cf8; }
+    button {
+      padding: 14px;
+      background: linear-gradient(135deg, #7c6cf8, #c471ed);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    #qr-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    #qr-wrap.show { display: flex; }
+    #qr-box {
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    .url-label {
+      color: #7c6cf8;
+      font-size: 0.8rem;
+      word-break: break-all;
+      text-align: center;
+    }
+    .hint { color: #666; font-size: 0.8rem; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>📸 Photo Hunt — QR Generator</h1>
+  <div>
+    <label>Paste the URL where index.html is hosted:</label>
+    <input id="url" type="url" placeholder="https://your-site.com/photo_hunt/" />
+  </div>
+  <button onclick="gen()">Generate QR Code</button>
+  <div id="qr-wrap">
+    <div id="qr-box"></div>
+    <div class="url-label" id="url-label"></div>
+    <div class="hint">Right-click the QR → Save image, then print!</div>
+  </div>
+</div>
+<script>
+function gen() {
+  const url = document.getElementById('url').value.trim();
+  if (!url) return;
+  const box = document.getElementById('qr-box');
+  box.innerHTML = '';
+  new QRCode(box, {
+    text: url,
+    width: 256,
+    height: 256,
+    colorDark: '#000',
+    colorLight: '#fff',
+    correctLevel: QRCode.CorrectLevel.H,
+  });
+  document.getElementById('url-label').textContent = url;
+  document.getElementById('qr-wrap').classList.add('show');
+}
+</script>
+</body>
+</html>
